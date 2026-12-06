@@ -619,7 +619,8 @@ Commit with explicit paths (§8.5), push, and confirm the remote commit hash aft
 1. Confirm the live Workshop item shows the new version, **both-branch support**, and no beta-only
    branch restriction.
 2. Confirm the GitHub remote is at the commit you think it is.
-3. Publish the required Bilibili update video (§10.1) and record its BV/link.
+3. Upload the required Bilibili update video **privately first** (§10.1), record its BV/private status,
+   and keep it private until the owner explicitly approves it for public release.
 4. Report honestly: what shipped, the hashes, what was tested on **each branch**, the video link, and —
    explicitly — anything that was **not** verified. A failed upload or an untested path must be stated
    as such, never implied to have succeeded.
@@ -635,6 +636,11 @@ Hard requirements:
   screenshots/clips of the changed cards, relics, events, fights and fixes. **No PPT/Keynote-style
   slides, no card-art render pages, no mockups, no externally composed graphics presented as footage.**
   A short title card/subtitle is fine; the content must be the game.
+* **私密上传 → 用户确认后才公开** — every Bilibili video must first be uploaded as **仅自己可见
+  (private / `--private`)**. Do not make it public automatically. Wait until the owner has reviewed the
+  video on Bilibili and explicitly says to publish it; only then flip visibility to public and verify
+  the public page. A video left private is an intentional pending-review state, not a failure, but the
+  release report must record it as private/pending owner approval.
 * Capture the **release-candidate build**, on the public branch (and beta footage for beta-only or
   branch-sensitive changes). The version shown in the video must match the released version.
 * Show the **actual change set**: for a bug fix, show the before/after in-game if reproducible; for new
@@ -657,7 +663,10 @@ A practical recipe:
    hijack the user's mouse/keyboard).
 3. Assemble with the repository's video tooling; keep the source clips and script under `.tools/video/`
    long enough to audit, then follow §11 cleanup.
-4. Upload via the B站工作台; check the public page and keep the BV link in the release report.
+4. Upload via the B站工作台 **with `--private` (仅自己可见)**; verify `private=true` / `is_only_self=1`,
+   keep the BV link in the release report, and ask the owner to preview it. Do **not** make it public
+   until the owner explicitly approves; after approval use `bili upload edit` or the creator API/UI to
+   set `is_only_self=0`, then verify the public page.
 
 ### 10.2 QQ 群公告 — 每次更新必发
 
