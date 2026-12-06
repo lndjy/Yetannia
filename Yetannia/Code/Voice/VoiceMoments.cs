@@ -127,11 +127,44 @@ internal static class VoiceMoments
 // speaks the first time SHE is selected inside that visit, and never again until the screen is re-entered.
 // (Even if the first tile happened to be her, there is still exactly one play: `TryConsume` marks the visit
 // as spoken *before* the sound is started.)
-[HarmonyPatch(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.SelectCharacter))]
 internal static class VoiceSelectMomentPatch
 {
-    [HarmonyPostfix]
-    private static void Postfix(NCharacterSelectScreen __instance, NCharacterSelectButton charSelectButton)
+    /// <summary>
+    /// The public v0.111.1 branch has `SelectCharacter(NCharacterSelectButton, CharacterModel)`; the
+    /// beta v0.114.0 branch dropped the second parameter. Patch whichever overload exists.
+    /// </summary>
+    public static void TryPatch(Harmony harmony)
+    {
+        var oneParam = AccessTools.Method(
+            typeof(NCharacterSelectScreen), "SelectCharacter", new[] { typeof(NCharacterSelectButton) });
+        if (oneParam != null)
+        {
+            harmony.Patch(oneParam, postfix: new HarmonyMethod(
+                typeof(VoiceSelectMomentPatch), nameof(PostfixOneParam)));
+            MainFile.Logger.Info("[voice] select hook: one-parameter overload");
+            return;
+        }
+
+        var twoParam = AccessTools.Method(
+            typeof(NCharacterSelectScreen), "SelectCharacter",
+            new[] { typeof(NCharacterSelectButton), typeof(CharacterModel) });
+        if (twoParam != null)
+        {
+            harmony.Patch(twoParam, postfix: new HarmonyMethod(
+                typeof(VoiceSelectMomentPatch), nameof(PostfixTwoParam)));
+            MainFile.Logger.Info("[voice] select hook: two-parameter (public) overload");
+        }
+    }
+
+    private static void PostfixOneParam(NCharacterSelectScreen __instance, NCharacterSelectButton charSelectButton)
+        => Handle(__instance, charSelectButton, charSelectButton?.Character);
+
+    private static void PostfixTwoParam(
+        NCharacterSelectScreen __instance, NCharacterSelectButton charSelectButton, CharacterModel characterModel)
+        => Handle(__instance, charSelectButton, characterModel);
+
+    private static void Handle(
+        NCharacterSelectScreen __instance, NCharacterSelectButton charSelectButton, CharacterModel characterModel)
     {
         try
         {
@@ -140,13 +173,10 @@ internal static class VoiceSelectMomentPatch
             {
                 return;
             }
-            // v0.113 dropped the second SelectCharacter parameter, so the model now comes from the button.
-            var characterModel = charSelectButton?.Character;
             if (characterModel is not YetanniaCharacter)
             {
                 return;
             }
-            // Same visit, already spoken: stay silent (this is the "browsing must not replay" rule).
             if (!VoiceSelectVisit.TryConsume(__instance))
             {
                 MainFile.Logger.Debug("[voice] select: already played in this visit; not replaying");
@@ -278,9 +308,25 @@ internal static class VoiceSelectVisitClosePatch
 // would have introduced, so it is fixed here instead of being left as a trap: the seam is the resolved
 // character itself, so a roll onto her speaks exactly like a click on her tile, and it shares the same
 // per-visit gate (a roll followed by a manual click in the same visit is still one line, in either order).
-[HarmonyPatch(typeof(NCharacterSelectScreen), "DoRandomCharacterChange", new[] { typeof(Player) })]
 internal static class VoiceSelectRandomMomentPatch
 {
+    /// <summary>
+    /// v0.111.1 does not have <c>NCharacterSelectScreen.DoRandomCharacterChange(Player)</c>; the
+    /// beta branch does. Patch it only when present so the mod initializer does not throw on the
+    /// public branch.
+    /// </summary>
+    public static void TryPatch(Harmony harmony)
+    {
+        var target = AccessTools.Method(
+            typeof(NCharacterSelectScreen), "DoRandomCharacterChange", new[] { typeof(Player) });
+        if (target == null)
+        {
+            MainFile.Logger.Info("[voice] random-character select hook not present on this game branch; skipping");
+            return;
+        }
+        harmony.Patch(target, postfix: new HarmonyMethod(
+            typeof(VoiceSelectRandomMomentPatch), nameof(Postfix)));
+    }
     [HarmonyPostfix]
     private static void Postfix(NCharacterSelectScreen __instance, Player player)
     {
@@ -640,7 +686,7 @@ internal static class VoicePatchSelfCheck
             Report1("sfx.play", AccessTools.Method(typeof(SfxCmd), "Play", new[] { typeof(string), typeof(float) }));
             Report1("audio.oneshot", AccessTools.Method(typeof(MegaCrit.Sts2.Core.Nodes.Audio.NAudioManager), "PlayOneShot", new[] { typeof(string), typeof(float) }));
             Report1("audio.oneshot.params", AccessTools.Method(typeof(MegaCrit.Sts2.Core.Nodes.Audio.NAudioManager), "PlayOneShot", new[] { typeof(string), typeof(Dictionary<string, float>), typeof(float) }));
-            Report1("moment.select", AccessTools.Method(typeof(NCharacterSelectScreen), "SelectCharacter", new[] { typeof(NCharacterSelectButton) }));
+            Report1("moment.select", AccessTools.Method(typeof(NCharacterSelectScreen), "SelectCharacter", new[] { typeof(NCharacterSelectButton) }) ?? AccessTools.Method(typeof(NCharacterSelectScreen), "SelectCharacter", new[] { typeof(NCharacterSelectButton), typeof(CharacterModel) }));
             Report1("select.visitopen", AccessTools.Method(typeof(NCharacterSelectScreen), "OnSubmenuOpened"));
             Report1("select.visitclose", AccessTools.Method(typeof(NCharacterSelectScreen), "OnSubmenuClosed"));
             Report1("select.random", AccessTools.Method(typeof(NCharacterSelectScreen), "DoRandomCharacterChange", new[] { typeof(Player) }));
@@ -666,6 +712,12 @@ internal static class VoicePatchSelfCheck
     {
         if (target == null)
         {
+            if (label is "moment.select" or "select.random")
+            {
+                // Optional character-select voice hooks do not exist on every game branch.
+                MainFile.Logger.Info($"[voice] patch self-check: {label} not available on this game branch; skipped");
+                return;
+            }
             MainFile.Logger.Error($"[voice] patch self-check: {label} target method NOT FOUND");
             return;
         }

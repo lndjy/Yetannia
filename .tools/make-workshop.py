@@ -5,10 +5,11 @@
 #   workshop.json  title / description / visibility / branch range / ...
 #   image.png    the workshop preview, MUST be under 1 MB
 #
-# The branch fields matter here: the user requires the mod to be marked beta-only. The uploader's own
-# README documents `minBranch` / `maxBranch` (e.g. "public-beta"), but also warns those two "seem to
-# have weird behavior ... prefer updating them on the web instead" — so the restriction is ALSO stated
-# in the description text, which is always visible.
+# The item now supports both the public branch (v0.113.1) and the beta branch (v0.114.0), so it must
+# have NO branch restriction. The uploader's own README documents `minBranch` / `maxBranch`, but warns
+# those two "seem to have weird behavior ... prefer updating them on the web instead" — so the branch
+# setting is cleared/verified on the Workshop web page, and dual-branch support is stated in the
+# description text, which is always visible.
 #
 # usage: python .tools/make-workshop.py
 import json
@@ -42,7 +43,7 @@ cfg = {
     # Public: the user asked for the workshop item to be published openly. (The earlier "don't make
     # it public" referred to the *voice assets* on GitHub, not to this item's visibility.)
     "visibility": "public",
-    "changeNote": "v1.2.0：适配《杀戮尖塔 2》v0.114.0；修复恐惧模式选人界面角色名显示为原始 key 的问题；先知的手链在多人合作投票事件中不生效，避免选项 / 数据不同步。\n",
+    "changeNote": "v1.2.1：同时支持《杀戮尖塔 2》正式版 v0.113.1 与 beta 分支 v0.114.0，同一个构建 / 创意工坊条目；不再限制 beta 分支。\n",
     "tags": [],
     # 3737335127 is BaseLib's Workshop item id -- not a guess: the uploader itself resolves the mod's
     # declared BaseLib dependency to exactly this id and prints "Removed dependency on 3737335127" when
@@ -55,10 +56,11 @@ cfg = {
     # upload attempt that sent them failed at the commit step -- three times with k_EResultTimeout and
     # once, after a retry, with k_EResultFail. Removing just these two keys made the very next upload
     # commit successfully. The uploader's own README already warns that these two "seem to have weird
-    # behavior ... prefer updating them on the web instead", so that is what has to happen: the
-    # beta-only restriction must be kept in the item's branch settings on the Workshop web page. It is
-    # also stated unconditionally in the description text (see workshop-description.txt, first line),
-    # which is visible regardless of what the branch fields say.
+    # behavior ... prefer updating them on the web instead", so that is what has to happen: the item's
+    # branch settings on the Workshop web page must be cleared (or set to allow both public and
+    # public-beta), because this build supports both branches. It is also stated unconditionally in the
+    # description text (see workshop-description.txt, first line), which is visible regardless of what
+    # the branch fields say.
 }
 
 out = os.path.join(WS, "workshop.json")
@@ -67,7 +69,7 @@ with open(out, "w", encoding="utf-8") as fh:
 print("wrote", out, os.path.getsize(out), "bytes")
 print("  title      :", cfg["title"])
 print("  visibility :", cfg["visibility"])
-print("  branch     : not sent (see the note on minBranch/maxBranch above)")
+print("  branch     : no restriction (public + beta); verify on the Workshop web page")
 print("  deps       :", cfg["dependencies"])
 print("  description:", len(description), "chars, first line:", description.splitlines()[0])
 

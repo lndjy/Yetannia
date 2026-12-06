@@ -8,6 +8,8 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
+using Yetannia.YetanniaCode.Compat;
+
 namespace Yetannia.YetanniaCode.Cards;
 
 /// <summary>
@@ -109,14 +111,14 @@ public sealed class FatalInsight : YetanniaCard
                 persistent.Owner.RunState.CurrentMapPointHistoryEntry
                     ?.GetEntry(persistent.Owner.NetId).UpgradedCards.Add(persistent.Id);
             }
-            persistent.UpgradeInternal();
+            GameCompat.UpgradeCard(persistent);
             persistent.FinalizeUpgradeInternal();
         }
 
         // Keep the in-combat copy in step for the rest of this fight.
         if (previous.IsUpgradable)
         {
-            previous.UpgradeInternal();
+            GameCompat.UpgradeCard(previous);
             previous.FinalizeUpgradeInternal();
         }
 

@@ -23,6 +23,8 @@ using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.TestSupport;
 using Yetannia.YetanniaCode.Cards;
 
+using Yetannia.YetanniaCode.Compat;
+
 namespace Yetannia.YetanniaCode.Diagnostics;
 
 /// <summary>
@@ -443,7 +445,7 @@ internal static class ScryCheckHarness
     {
         try
         {
-            return CardSelectorStack.SuspendTestSelector();
+            return DiagnosticsCompat.SuspendTestSelector();
         }
         catch (InvalidOperationException)
         {
@@ -494,7 +496,7 @@ internal static class ScryCheckHarness
             else
             {
                 // The selector swap is what lets the scry's choice resolve without a human.
-                using (RunManager.Instance.CardSelectorStack.PushSelector(player, new AutoCardSelector()))
+                using (DiagnosticsCompat.PushSelector(player, new AutoCardSelector()))
                 {
                     var task = CardCmd.AutoPlay(context, card, null);
                     await task;

@@ -41,6 +41,36 @@ user name, an absolute path containing one, a Steam account id, or any credentia
 
 ---
 
+## 0.1 Supported game branches — public + beta, one build
+
+This mod supports **both** game branches, and every update must keep that true:
+
+| Branch | Current target | Build role |
+|---|---|---|
+| `public` (正式版) | **v0.111.1** | **reference build** — the shipped DLL is compiled against this branch's assemblies |
+| `public-beta` (测试版) | **v0.114.0** | **forward-compatibility check** — must load/run the same shipped DLL |
+
+Rules:
+
+* **The zip/Workshop build is compiled against the public/stable branch** (`Sts2DataDir` + BaseLib
+  3.4.7), so it never hard-links to a beta-only method. Beta-only members are reached through
+  reflection/compatibility shims (see `Yetannia/Code/Compat/GameCompat.cs`); a direct beta-only API
+  reference is a build/QA failure, not an accepted shortcut.
+* Build the same source against the beta reference too as a compile check (BaseLib 3.4.8). This is a
+  check, **not** a second artifact — the public-built DLL is the one that ships and the one tested on
+  both branches.
+* One zip, one Workshop item, **no branch restriction**. The Workshop item's branch setting on the
+  web page must be cleared/allowed for public and public-beta; the form/default in
+  `.tools/make-workshop.py` must not restrict the branch.
+* `Yetannia/Yetannia.json` states the **lowest** supported version (`min_game_version` 0.111.1) and
+  the lowest compatible BaseLib (3.4.7); beta users may have newer versions.
+* A release is not done until **QA has passed on both branches**, the update video is published
+  (§10.1), and the **QQ group announcement has been sent to 1135190898** (§10.2). If one branch cannot be
+  tested, say so explicitly and do not call the release complete.
+
+---
+
+
 ## 1. Freeze the change set
 
 Know what changed, because steps 4 and 5 depend on it:
@@ -53,10 +83,31 @@ Know what changed, because steps 4 and 5 depend on it:
 
 ---
 
-## 2. Build
+## 2. Build — public reference first, beta compile-check second
+
+The release artifact is compiled against the **public/stable** game assemblies, not whatever branch the
+developer's Steam client happens to be on. Set two paths before building (replace the placeholders with
+the installed `data_sts2_windows_x86_64` folders):
 
 ```powershell
-.tools\dotnet\dotnet.exe build Yetannia\Yetannia.csproj -c Release --no-restore
+$publicData = "<Steam library>\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64"   # v0.111.1
+$betaData   = "<beta install>\data_sts2_windows_x86_64"                                     # v0.114.0
+```
+
+Reference build (the DLL that ships):
+
+```powershell
+.tools\dotnet\dotnet.exe restore Yetannia\Yetannia.csproj -p:BaseLibVersion=3.4.7
+.tools\dotnet\dotnet.exe build Yetannia\Yetannia.csproj -c Release --no-restore `
+  -p:Sts2DataDir="$publicData" -p:BaseLibVersion=3.4.7
+```
+
+Beta compile-check (same source, not shipped):
+
+```powershell
+.tools\dotnet\dotnet.exe restore Yetannia\Yetannia.csproj -p:BaseLibVersion=3.4.8
+.tools\dotnet\dotnet.exe build Yetannia\Yetannia.csproj -c Release --no-restore `
+  -p:Sts2DataDir="$betaData" -p:BaseLibVersion=3.4.8
 ```
 
 **Do not trust the build output.** `dotnet build` has already reported `0 个错误` in this project while
@@ -65,16 +116,37 @@ not surfaced as a compile error). The observation that proves the build happened
 
 ```powershell
 Get-Item Yetannia\bin\Release\Yetannia.dll | Select-Object Length, LastWriteTime
+Get-FileHash Yetannia\bin\Release\Yetannia.dll -Algorithm SHA256
 ```
 
 The timestamp must be now **and** the size must differ from the previous build if the source changed.
 Note also that the output path is `Yetannia\bin\Release\`, **not** `bin\Release\net9.0\`
 (`AppendTargetFrameworkToOutputPath` is false).
 
+**The beta compile-check must not leave the beta-built DLL in `bin\Release` when packaging.** Rebuild the
+public reference after the beta check (or keep a copy of the public build and restore it) so §6 packages
+the public-built artifact.
+
 A `.dll` hash that changed is **not** evidence of a code change: these builds are not reproducible, and
 an identical source tree still produces a `.dll` differing by ~70 bytes of PE timestamp/MVID. Byte
 identity of the IL has to be measured with a metadata reader (see `.tools/qa/QA-RETEST47.md`), not
 inferred from the file hash.
+
+### 2.1 Compatibility shims
+
+Members that exist on only one branch, or whose signature changed, must not be called directly from mod
+code. Put the reflection/dual-signature handling in `Yetannia/Code/Compat/GameCompat.cs` and add a
+comment naming both branches. Known current cases:
+
+* `EventModel.IsShared` — beta-only; missing on public means "not a shared event".
+* `CharacterModel.ShortTitle` — beta-only; missing on public is logged as unsupported, not a failure.
+* `CardModel.UpgradeInternal` — `UpgradeInternal()` on public, `UpgradeInternal(bool silent = false)` on
+  beta; call `GameCompat.UpgradeCard(card)` instead of the method directly.
+
+A direct call to a beta-only member compiles against the beta check but makes the shipped public-built
+DLL fail at runtime with `MissingMethodException` on the other branch. That is the exact class of bug
+the dual-branch QA exists to catch.
+
 
 ---
 
@@ -215,14 +287,38 @@ which is what the author reported as "表格不对").
 
 ---
 
-## 7. Test — **one single-player run, one multiplayer run**
+## 7. Test — both branches, one single-player + one multiplayer run each
+
+### 7.0 Branch matrix (blocking)
+
+The **exact same shipped DLL** must be tested on both branches:
+
+| Branch | Game version tested | Required runs |
+|---|---|---|
+| `public` (正式版) | **v0.111.1** | 1 × single-player + 1 × multiplayer |
+| `public-beta` (测试版) | **v0.114.0** | 1 × single-player + 1 × multiplayer |
+
+For each branch: switch Steam to that branch, let Steam finish, then verify the game binary before
+running anything:
+
+```powershell
+Get-Item "<game>\data_sts2_windows_x86_64\sts2.dll" | Select-Object Length,LastWriteTime
+Get-FileHash "Yetannia\bin\Release\Yetannia.dll" -Algorithm SHA256
+```
+
+The DLL hash must be identical for both runs. If the branch cannot be installed/tested, write that down
+as an explicit **not tested** limitation; do not substitute one branch's run for the other and do not
+mark the release complete.
+
+The video in §10.1 must also be captured from real gameplay (at minimum on the public branch; show beta
+footage when the feature is beta-only).
 
 ### 7.1 An independent subagent runs the in-game sweep
 
 Before any upload, spawn a **separate QA subagent** (not the agent that made the change) and give it the
-build under test plus the scenario list. Independence is the point: the author agent has already decided
-the change is correct, and a fresh agent re-derives that from the screen. Its report — PASS/FAIL per
-scenario with screenshot paths — is part of the release evidence.
+build under test plus the scenario list and this branch matrix. Independence is the point: the author
+agent has already decided the change is correct, and a fresh agent re-derives that from the screen. Its
+report — PASS/FAIL per scenario with screenshot paths — is part of the release evidence.
 
 Every QA sweep must cover **every scene that draws the character**, not just combat. v1.0.6 shipped a
 campfire/shop model bug that was invisible in combat; the fix round's sweep was therefore
@@ -247,7 +343,8 @@ The protocol below covers what one pass of each mode must exercise.
 > **Protocol change.** Earlier rounds tested single-player twice. A second single-player run re-covers
 > what the first already covered and leaves the multiplayer-only paths (map drawing and pings, the
 > rock-paper-scissors relic minigame, remote targeting lines, the multiplayer-only cards, and netcode
-> timing) completely untested. The protocol is now **1 × single-player + 1 × multiplayer**.
+> timing) completely untested. The protocol is now **1 × single-player + 1 × multiplayer per branch**,
+> and the branch pair is mandatory: public v0.111.1 and beta v0.114.0.
 
 Single-player run:
 
@@ -451,7 +548,8 @@ Before §9.1/§9.2, all of the following must be true:
 * every defect found this round is fixed **and re-verified on the exact build being uploaded**;
 * every item that was listed as "not verified" is either closed with evidence, or explicitly accepted by
   the author (a limitation is not a pass, and must not be reported as one);
-* the independent QA in §7 has PASSed the affected scenarios on that same build (byte hash compared);
+* the independent QA in §7 has PASSed the affected scenarios on that same build (byte hash compared)
+  **on both the public branch (v0.111.1) and the beta branch (v0.114.0)**;
 * §8 privacy/security gate has PASSed on that same zip.
 
 A hotfix follows the same gate as a normal release: fix -> re-run the affected QA on the frozen build ->
@@ -472,15 +570,19 @@ Prerequisites, all mandatory:
 3. the **game is closed**. An upload makes Steam open the Workshop page in a browser; doing that while
    the author is mid-run is disruptive.
 
-The intended Workshop visibility and the branch restriction live in `.tools/make-workshop.py`
-(`visibility`, `minBranch`/`maxBranch`) and the description in `.tools/workshop-description.txt`, whose
-first line must keep the beta-only notice.
+The Workshop item must have **no branch restriction** so it serves both the public branch (v0.111.1)
+and the beta branch (v0.114.0). `.tools/make-workshop.py` deliberately does not send
+`minBranch`/`maxBranch` (sending them has failed at the commit step), so after every upload verify the
+freshly stored item has no beta-only restriction. If an old restriction remains, clear it on the
+Workshop web page and re-check; the item is not done while beta-only. The intent and the current support
+statement live in `.tools/make-workshop.py` and `.tools/workshop-description.txt`, whose first line must
+name **both** supported branches.
 
 **Both languages must lead with their changelog.** `.tools/workshop-description.txt` is one field holding
 a Chinese half and an English half (`[h1]English[/h1]` splits them); each half must open with its own
 changelog — `[h2]更新记录[/h2]` in the Chinese half, `[h2]Changelog[/h2]` in the English half — right after
-the beta-branch warning, and each newest version must be listed first. `.tools/make-workshop.py` enforces
-this and refuses to build the upload config otherwise:
+the branch-support warning, and each newest version must be listed first. `.tools/make-workshop.py`
+enforces this and refuses to build the upload config otherwise:
 
 ```powershell
 python .tools/verify-workshop-desc.py           # local file
@@ -514,11 +616,87 @@ Commit with explicit paths (§8.5), push, and confirm the remote commit hash aft
 
 ## 10. After the upload
 
-1. Confirm the live Workshop item shows the new version and the beta-only note.
+1. Confirm the live Workshop item shows the new version, **both-branch support**, and no beta-only
+   branch restriction.
 2. Confirm the GitHub remote is at the commit you think it is.
-3. Report honestly: what shipped, the hashes, what was tested, and — explicitly — anything that was
-   **not** verified. A failed upload or an untested path must be stated as such, never implied to have
-   succeeded.
+3. Publish the required Bilibili update video (§10.1) and record its BV/link.
+4. Report honestly: what shipped, the hashes, what was tested on **each branch**, the video link, and —
+   explicitly — anything that was **not** verified. A failed upload or an untested path must be stated
+   as such, never implied to have succeeded.
+
+### 10.1 Bilibili update video — required for every update
+
+Every update ships with a Bilibili video introducing what changed. This is part of the release, not an
+optional nice-to-have.
+
+Hard requirements:
+
+* **全程实机 / all real gameplay** — every shot is captured from the actual running game. Use in-game
+  screenshots/clips of the changed cards, relics, events, fights and fixes. **No PPT/Keynote-style
+  slides, no card-art render pages, no mockups, no externally composed graphics presented as footage.**
+  A short title card/subtitle is fine; the content must be the game.
+* Capture the **release-candidate build**, on the public branch (and beta footage for beta-only or
+  branch-sensitive changes). The version shown in the video must match the released version.
+* Show the **actual change set**: for a bug fix, show the before/after in-game if reproducible; for new
+  content, open it and play it; for balance, show the real card text/numbers in-game.
+* Use the existing capture/B站 pipeline (`.tools/video/`, `.tools/tts/`, the B站工作台 plugin) or an
+  equivalent — never upload a video made from unrelated/older footage. Do not use autoslay for footage
+  that claims to be manual gameplay; if an automated QA harness drives the scene, state that in the
+  description, not in a way that pretends it is a normal run.
+* Upload to Bilibili after the Workshop/GitHub release (or immediately alongside it), verify the video
+  is public/visible, and record the **BV number + URL** in the release notes. Update the Workshop
+  changelog/README with the video link when appropriate.
+* If the video upload fails, the release task is still **incomplete**; report the failure and retry
+  rather than silently omitting the video.
+
+A practical recipe:
+
+1. Build a short script (10–70s) from the actual update: title/version → new/changed content in-game →
+   before/after clips → end card with Workshop link.
+2. Capture with the game's own QA/real-game path and `PrintWindow`/screen capture (program-driven; do not
+   hijack the user's mouse/keyboard).
+3. Assemble with the repository's video tooling; keep the source clips and script under `.tools/video/`
+   long enough to audit, then follow §11 cleanup.
+4. Upload via the B站工作台; check the public page and keep the BV link in the release report.
+
+### 10.2 QQ 群公告 — 每次更新必发
+
+Every update also sends a **QQ group announcement** to the official feedback group **1135190898**, using
+the currently logged-in desktop QQ client and the keyboard/mouse automation plugin. This is part of the
+release, not an optional extra.
+
+Hard requirements:
+
+* Target exactly the group **1135190898**; verify the group name/number in the QQ window before posting.
+  Do not send to a private chat, another group, or a selected subset of members.
+* Send a **群公告 (group announcement)**, not an ordinary message, containing:
+  - the new version (e.g. `v1.2.1`);
+  - a short Chinese summary of this update's changes (same facts as the Workshop changelog);
+  - Workshop link (and GitHub release link when applicable);
+  - the Bilibili update video link/BV from §10.1;
+  - supported game branches / minimum requirements when they changed.
+* Use the approved desktop keyboard/mouse automation plugin to operate the **current logged-in QQ**.
+  Verify the announcement is actually visible in the group after sending (screenshot or group-announcement
+  panel), and record the time and the exact text in the release report. Do not include credentials,
+  tokens, or unrelated personal data in the announcement.
+* If the plugin/QQ client is unavailable or the announcement cannot be verified, the release task is
+  **incomplete** — report the failure and retry; do not silently skip it.
+* This QQ-announcement step is the one explicitly authorized use of mouse/keyboard automation outside
+  the QA capture path. It does **not** relax §7.2 for QA/screenshots; during QA still use program-driven
+  captures, not cursor takeover.
+
+Suggested announcement template:
+
+```text
+【耶坦尼娅 Yetannia vX.Y.Z 更新】
+本次更新：<一句话概括>
+改动：
+- <改动 1>
+- <改动 2>
+支持：正式版 v0.111.1 / beta v0.114.0（BaseLib ≥ 3.4.7）
+创意工坊：https://steamcommunity.com/sharedfiles/filedetails/?id=3819506337
+更新视频：<B站链接 / BV>
+```
 
 ## 11. Clean the workspace (the task is not done until this is done)
 

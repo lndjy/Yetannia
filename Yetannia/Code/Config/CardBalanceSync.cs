@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Daily;
@@ -207,22 +208,29 @@ internal static class CardBalanceSync
 }
 
 /// <summary>
-/// <see cref="StartRunLobby"/> is constructed on both peers before the run begins; hooking its two
-/// constructors is what gives the client the host's draft early enough for the run's cards to be built
-/// with it. Both constructors are patched because the second one is used for time-server (daily) runs.
+/// <see cref="StartRunLobby"/> is constructed on both peers before the run begins. The public
+/// v0.111.1 and beta v0.114.0 branches use different constructor parameter lists, so resolve the
+/// constructors at runtime and patch every one that receives an <see cref="INetGameService"/>.
 /// </summary>
-[HarmonyPatch(typeof(StartRunLobby), MethodType.Constructor,
-    new[] { typeof(GameMode), typeof(bool), typeof(INetGameService), typeof(IStartRunLobbyListener), typeof(int) })]
 internal static class StartRunLobbyCtorPatch
 {
-    [HarmonyPostfix]
-    private static void Postfix(StartRunLobby __instance) => CardBalanceSync.OnLobbyCreated(__instance);
-}
+    public static void TryPatch(Harmony harmony)
+    {
+        var patched = 0;
+        foreach (var ctor in AccessTools.GetDeclaredConstructors(typeof(StartRunLobby)))
+        {
+            if (!ctor.GetParameters().Any(p => p.ParameterType == typeof(INetGameService)))
+            {
+                continue;
+            }
 
-[HarmonyPatch(typeof(StartRunLobby), MethodType.Constructor,
-    new[] { typeof(GameMode), typeof(bool), typeof(INetGameService), typeof(IStartRunLobbyListener), typeof(TimeServerResult), typeof(int) })]
-internal static class StartRunLobbyDailyCtorPatch
-{
-    [HarmonyPostfix]
+            harmony.Patch(ctor, postfix: new HarmonyMethod(
+                typeof(StartRunLobbyCtorPatch), nameof(Postfix)));
+            patched++;
+        }
+
+        MainFile.Logger.Info($"[mp] StartRunLobby constructor hooks: {patched}");
+    }
+
     private static void Postfix(StartRunLobby __instance) => CardBalanceSync.OnLobbyCreated(__instance);
 }

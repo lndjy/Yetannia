@@ -24,6 +24,11 @@ public static class MainFile
         var harmony = new Harmony(ModId);
         harmony.PatchAll(Assembly.GetExecutingAssembly());
 
+        // Optional branch-specific hook: absent on the public v0.111.1 branch, present on beta.
+        Voice.VoiceSelectRandomMomentPatch.TryPatch(harmony);
+        Voice.VoiceSelectMomentPatch.TryPatch(harmony);
+        Config.StartRunLobbyCtorPatch.TryPatch(harmony);
+
         // The settings page: 「语音语言」 and 「卡牌数值」. BaseLib injects a registered config into the
         // game's own settings screen, so this has to happen before that screen is built. Registered here
         // rather than in a static field initialiser so that the one place a reader looks for "what this

@@ -11,6 +11,8 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using Yetannia.YetanniaCode.Cards;
 
+using Yetannia.YetanniaCode.Compat;
+
 namespace Yetannia.YetanniaCode.Powers;
 
 /// <summary>
@@ -118,7 +120,7 @@ public sealed class DelayedEchoPower : CustomPowerModel
             {
                 // Both calls, exactly as CardCmd.Upgrade does: UpgradeInternal applies the new numbers,
                 // FinalizeUpgradeInternal clears the state used for displaying an upgrade preview.
-                copy.UpgradeInternal();
+                GameCompat.UpgradeCard(copy);
                 copy.FinalizeUpgradeInternal();
             }
 

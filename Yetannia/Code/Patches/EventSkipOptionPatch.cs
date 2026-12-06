@@ -44,7 +44,11 @@ internal static class EventSkipOptionPatch
             // holder would make the option lists (and therefore the vote indexes) differ between
             // peers -- exactly the "different option, different result, desync" case. The bracelet is
             // deliberately inert in these co-op voting events: no option is added on any peer.
-            if (__instance.IsShared) return;
+            //
+            // `EventModel.IsShared` only exists on v0.114+. This mod also builds/runs on the public
+            // v0.113.1 branch, so resolve it by reflection: absent means "not a v0.114 shared event",
+            // which is exactly the pre-shared-event behaviour on the public branch.
+            if (IsSharedEvent(__instance)) return;
 
             var player = __instance.Owner;
             if (player == null) return;
@@ -69,6 +73,22 @@ internal static class EventSkipOptionPatch
         catch (Exception e)
         {
             MainFile.Logger.Error($"Event skip option patch failed: {e}");
+        }
+    }
+
+    private static bool IsSharedEvent(EventModel eventModel)
+    {
+        try
+        {
+            var property = eventModel.GetType().GetProperty(
+                "IsShared",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            return property?.GetValue(eventModel) is true;
+        }
+        catch
+        {
+            // A property that exists but cannot be read must not break the event option generation.
+            return false;
         }
     }
 

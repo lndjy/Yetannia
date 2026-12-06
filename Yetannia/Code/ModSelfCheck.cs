@@ -23,6 +23,8 @@ using Yetannia.YetanniaCode.Keywords;
 using Yetannia.YetanniaCode.Powers;
 using Yetannia.YetanniaCode.Relics;
 
+using Yetannia.YetanniaCode.Compat;
+
 namespace Yetannia.YetanniaCode;
 
 /// <summary>
@@ -489,7 +491,7 @@ internal static class ModSelfCheck
                 }
 
                 var upgraded = card.ToMutable();
-                upgraded.UpgradeInternal();
+                GameCompat.UpgradeCard(upgraded);
                 log.Info($"self-check upgraded   : {upgraded.Id.Entry} cost={upgraded.EnergyCost.GetWithModifiers(CostModifiers.All)} {DescribeVars(upgraded)}");
 
                 // Render the upgraded text too. Some cards express the upgrade as a *text* branch
@@ -970,8 +972,29 @@ internal static class ModSelfCheck
     {
         try
         {
-            var text = ModelDb.Character<YetanniaCharacter>().ShortTitle.GetFormattedText();
-            return text.Contains("YETANNIA", StringComparison.OrdinalIgnoreCase) ? "<RAW KEY: " + text + ">" : text;
+            var character = ModelDb.Character<YetanniaCharacter>();
+
+            // CharacterModel.ShortTitle was added in v0.114 (Dread). This mod also builds against
+            // v0.113.1, where the property does not exist; reflect instead of taking a hard API
+            // dependency so one assembly can run on both branches.
+            var property = character.GetType().GetProperty(
+                "ShortTitle",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            if (property == null)
+            {
+                return "<not supported on this game version>";
+            }
+
+            var loc = property.GetValue(character);
+            var formatted = loc?.GetType().GetMethod("GetFormattedText")?.Invoke(loc, null) as string;
+            if (formatted == null)
+            {
+                return "<no formatted text>";
+            }
+
+            return formatted.Contains("YETANNIA", StringComparison.OrdinalIgnoreCase)
+                ? "<RAW KEY: " + formatted + ">"
+                : formatted;
         }
         catch (Exception e)
         {

@@ -52,7 +52,9 @@ if (Test-Path $readme) {
     $lines = [System.IO.File]::ReadAllLines($readme)
     if ($lines.Count -gt 0 -and $lines[0] -match 'v\d+(\.\d+)+') {
         $lines[0] = [regex]::Replace($lines[0], 'v\d+(\.\d+)+', $Version)
-        [System.IO.File]::WriteAllLines($readme, $lines, $utf8NoBom)
+        # WriteAllLines uses the Windows newline, which silently converted this LF file to CRLF and
+        # made every line show up in git diff --check. Keep the readme LF and BOM-less.
+        [System.IO.File]::WriteAllText($readme, (($lines -join "`n") + "`n"), $utf8NoBom)
         Write-Host "readme   : $Version"
     } else {
         Write-Warning "no 'vX.Y.Z' on the first line of mod-readme.txt; update it by hand"

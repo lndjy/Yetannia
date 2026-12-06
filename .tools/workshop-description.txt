@@ -1,15 +1,22 @@
-[b]【只支持 beta 版 · BETA BRANCH ONLY】[/b]
+[b]【支持正式版 + beta 分支 · PUBLIC & BETA】[/b]
 
-本 Mod 只在《杀戮尖塔 2》的 [b]beta 分支[/b]上开发与测试（当前适配游戏 [b]v0.114.0[/b]，需要 [b]BaseLib 3.4.8+[/b]）。正式分支（非 beta）不保证能加载，
-可能出现角色不出现、卡图丢失、事件对话报错等问题。请在 Steam 里把游戏切到 beta 分支后再使用。
+本 Mod 同时支持《杀戮尖塔 2》[b]正式版 v0.111.1[/b] 与 [b]beta 分支 v0.114.0[/b]（需要 [b]BaseLib 3.4.7+[/b]）。
+同一个创意工坊条目、同一个构建，正式版和 beta 都能直接订阅使用；切换分支后重启游戏即可。
 
 [hr][/hr]
 
 [h2]更新记录[/h2]
 
+[b]v1.2.1 · 正式版 / beta 双分支兼容[/b]
+[list]
+[*]同时支持《杀戮尖塔 2》[b]正式版 v0.111.1[/b] 与 [b]beta 分支 v0.114.0[/b]；同一个构建、同一个创意工坊条目。
+[*]公开分支与 beta 分支的接口差异用反射兼容层处理，最低游戏版本调整为 0.111.1，最低 BaseLib 调整为 3.4.7。
+[*]创意工坊条目不再限制 beta 分支。
+[/list]
+
 [b]v1.2.0 · 适配 v0.114.0[/b]
 [list]
-[*]适配《杀戮尖塔 2》[b]v0.114.0[/b] 本体更新（仅支持 beta 分支；需 BaseLib 3.4.8+）。
+[*]适配《杀戮尖塔 2》[b]v0.114.0[/b] 本体更新。
 [*]修复「恐惧模式」选人界面角色名显示成原始 key 的问题。
 [*]「先知的手链」在多人合作投票事件中不生效，避免不同玩家选项 / 数据不同步。
 [/list]
@@ -75,8 +82,8 @@
 
 [h2]安装[/h2]
 
-1. 先订阅 [b]BaseLib[/b]（版本 ≥ 3.4.8）。没有它本 Mod 不会加载，日志里也不会有任何 [code][Yetannia][/code] 字样。
-2. 在 Steam 里把《杀戮尖塔 2》切到 [b]beta 分支[/b]，然后[b]从 Steam 启动[/b]游戏。
+1. 先订阅 [b]BaseLib[/b]（版本 ≥ 3.4.7）。没有它本 Mod 不会加载，日志里也不会有任何 [code][Yetannia][/code] 字样。
+2. 从 Steam 启动游戏；[b]正式版和 beta 分支都支持[/b]，切换分支后重启一次即可。
 3. 在游戏主菜单打开 [b]Mod 列表[/b]，确认 BaseLib 和 Yetannia 都已[b]启用[/b]，然后重启游戏。
 4. 选人界面应能看到耶坦尼娅（角色不需要解锁）。
 
@@ -93,15 +100,22 @@
 
 [h1]English[/h1]
 
-[b]BETA BRANCH ONLY[/b] — this mod is developed and tested on the [b]beta branch[/b] of Slay the Spire 2 only. Currently built for game [b]v0.114.0[/b] and requires [b]BaseLib 3.4.8+[/b]. Please switch the game to the beta branch in Steam first.
+[b]PUBLIC & BETA[/b] — this mod supports both the [b]public branch (v0.111.1)[/b] and the [b]beta branch (v0.114.0)[/b]. The same Workshop item and build work on both; restart the game after switching branches. Requires [b]BaseLib 3.4.7+[/b].
 
 [hr][/hr]
 
 [h2]Changelog[/h2]
 
+[b]v1.2.1 — public / beta dual-branch compatibility[/b]
+[list]
+[*]Supports both the [b]public branch (v0.111.1)[/b] and the [b]beta branch (v0.114.0)[/b] with one build and one Workshop item.
+[*]Branch-specific API differences are handled through a reflection compatibility layer; minimum game version is now 0.111.1 and minimum BaseLib is 3.4.7.
+[*]The Workshop item is no longer restricted to the beta branch.
+[/list]
+
 [b]v1.2.0 — v0.114.0 compatibility[/b]
 [list]
-[*]Adapted to Slay the Spire 2 [b]v0.114.0[/b] (beta branch only; requires BaseLib 3.4.8+).
+[*]Adapted to Slay the Spire 2 [b]v0.114.0[/b].
 [*]Fixed the Dread-mode character select showing the raw loc key instead of the character name.
 [*]Prophet's Bracelet is now inert in multiplayer co-op voting events, so option lists and vote indexes stay identical across peers.
 [/list]

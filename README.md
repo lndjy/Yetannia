@@ -7,20 +7,19 @@
 - 源码仓库：<https://github.com/lndjy/Yetannia>
 - 开发文档 / 项目历史：[`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)
 - 发布流程（含发布前的安全与隐私检查）：[`docs/RELEASE-WORKFLOW.md`](docs/RELEASE-WORKFLOW.md)
-- 当前版本：**v1.2.0**（以 `Yetannia/Yetannia.json` 为准；仅支持游戏 v0.114.0+）
+- 当前版本：**v1.2.1**（以 `Yetannia/Yetannia.json` 为准；同时支持正式版 v0.111.1 与 beta 分支 v0.114.0）
 
-> ### ⚠️ 只支持 beta 分支 · BETA BRANCH ONLY
+> ### ✅ 正式版与 beta 双分支 · PUBLIC & BETA
 >
-> 本 Mod 只在《杀戮尖塔 2》的 **beta 分支**上开发与测试；创意工坊条目本身也锁定了 beta
-> （`workshop.json` 里 `minBranch` / `maxBranch` 都是 `public-beta`）。
-> **正式分支（非 beta）不保证能加载**——可能出现角色不出现、卡图丢失、事件对话报错等问题。
-> 请先在 Steam 里把游戏切到 beta 分支再使用。
+> 本 Mod 同时支持《杀戮尖塔 2》**正式版 v0.111.1** 与 **beta 分支 v0.114.0**。
+> 创意工坊条目不再锁定 beta；正式版和 beta 都可以直接订阅使用。
+> 切换游戏分支后请重启游戏，并确认 BaseLib 与 Yetannia 都已启用。
 
 ## English
 
 *The detailed documentation below is in Chinese. This section covers everything an English-speaking player needs.*
 
-**Yetannia** is a fan-made character mod for *Slay the Spire 2* — **beta branch only**. It does **not** work on the public (non-beta) branch.
+**Yetannia** is a fan-made character mod for *Slay the Spire 2* — it supports **both the public branch (v0.111.1) and the beta branch (v0.114.0)**.
 
 - Steam Workshop (subscribe and play): <https://steamcommunity.com/sharedfiles/filedetails/?id=3819506337>
 - Source code: <https://github.com/lndjy/Yetannia>
@@ -29,8 +28,8 @@
 
 | | Requirement |
 |---|---|
-| Game | *Slay the Spire 2* **≥ 0.114.0**, on the **beta branch** |
-| Dependency | **BaseLib ≥ 3.4.8** (Steam Workshop) |
+| Game | *Slay the Spire 2* **≥ 0.111.1**, on the **public or beta branch** |
+| Dependency | **BaseLib ≥ 3.4.7** (Steam Workshop) |
 | Launch | Start the game **through Steam** |
 | After installing | Enable both mods once in the in-game **Mods** list |
 
@@ -39,7 +38,7 @@
 1. Subscribe to **BaseLib** on the Workshop (author **Alchyr**; also on [GitHub releases](https://github.com/Alchyr/BaseLib-StS2/releases)). It must be **≥ 3.4.7** — this mod will not load without it.
 2. Subscribe to **[Yetannia](https://steamcommunity.com/sharedfiles/filedetails/?id=3819506337)**.
    **Do not also unpack the zip into `mods\Yetannia`** — a local copy shadows the Workshop build and causes version mismatches.
-3. In Steam, switch *Slay the Spire 2* to the **beta branch**, then launch the game from Steam.
+3. Launch the game from Steam on either the **public branch** or the **beta branch** (the mod supports both; restart the game after changing branches).
 4. Open **Mods** from the main menu and make sure both BaseLib and Yetannia are enabled.
 5. Restart the game. Yetannia appears on the character-select screen; the character does not need to be unlocked.
 
@@ -79,7 +78,7 @@
 
 ### Building from source (short version)
 
-Requires the **.NET 9 SDK**, **Godot 4.5.1** (only to export the art `.pck`), the **game itself on the beta branch** (for its assemblies), and the **BaseLib 3.4.7 NuGet package**. Run `dotnet build` in the repository root, passing `-p:Sts2Path="<path to Slay the Spire 2>"` if the game is not found automatically. The exact commands, scripts and caveats are in the Chinese section below; note that voice audio is deliberately not committed, so a build from source has no voice.
+Requires the **.NET 9 SDK**, **Godot 4.5.1** (only to export the art `.pck`), the **game itself on the public or beta branch** (for its assemblies; the release DLL is built against public v0.111.1), and the **BaseLib NuGet package** (3.4.7 for the release build, 3.4.8 for the beta compile-check). The release build must pass both `-p:Sts2DataDir="<public data_sts2_windows_x86_64>"` and `-p:BaseLibVersion=3.4.7`; the full dual-branch commands, scripts and caveats are in `docs/RELEASE-WORKFLOW.md` §2. Voice audio is deliberately not committed, so a build from source has no voice.
 
 ### Credits
 
@@ -89,8 +88,8 @@ Yetannia is a fan work. Character, art and voice assets come from the Chinese mo
 
 | | 要求 | 为什么 |
 |---|---|---|
-| 游戏 | 《杀戮尖塔 2》**≥ 0.114.0**，且**必须是 beta 分支** | Mod 清单里 `min_game_version` 是 `0.114.0`；创意工坊条目锁定 `public-beta` |
-| 前置 Mod | **BaseLib ≥ 3.4.8**（创意工坊订阅） | 没有它本 Mod 不会加载，日志里也不会有任何 `[Yetannia]` 字样 |
+| 游戏 | 《杀戮尖塔 2》**≥ 0.111.1**，正式版和 beta 分支都支持 | Mod 清单里 `min_game_version` 是 `0.111.1`；同一个构建同时兼容 v0.111.1 与 v0.114.0 |
+| 前置 Mod | **BaseLib ≥ 3.4.7**（创意工坊订阅） | 没有它本 Mod 不会加载，日志里也不会有任何 `[Yetannia]` 字样 |
 | 启动方式 | **必须从 Steam 启动游戏** | 直接双击 exe 启动会 Steam 初始化失败 |
 | 安装之后 | 在游戏内 Mod 列表里**手动启用一次** | 游戏会把新装的 Mod 默认设成禁用，不启用永远不会加载 |
 
@@ -102,7 +101,7 @@ Yetannia is a fan work. Character, art and voice assets come from the Chinese mo
    [GitHub 发版](https://github.com/Alchyr/BaseLib-StS2/releases)）。**版本要 ≥ 3.4.7**——
    它是前置，版本不够本 Mod 不会加载。
 2. 订阅 **[耶坦尼娅 Yetannia](https://steamcommunity.com/sharedfiles/filedetails/?id=3819506337)**。
-3. 在 Steam 里把《杀戮尖塔 2》切到 **beta 分支**，然后**从 Steam 启动**游戏。
+3. 从 Steam 启动游戏，**正式版和 beta 分支都可以**；切换分支后请重启一次游戏。
 4. 进主菜单 → **Mod 列表**，确认 BaseLib 和 Yetannia 都是「启用」。
 5. 重启游戏。选人界面就会出现「耶坦尼娅」，**角色不需要解锁**，装上就能选。
 
@@ -203,6 +202,12 @@ Yetannia is a fan work. Character, art and voice assets come from the Chinese mo
 3. 「关闭」只影响耶坦尼娅的台词，**不影响原版音效**；随时可以再打开。
 
 ## 更新记录
+
+### v1.2.1（正式版 / beta 双分支兼容）
+- **同时支持《杀戮尖塔 2》正式版 v0.111.1 与 beta 分支 v0.114.0**，同一个创意工坊构建、同一个 zip。
+- 公开分支与 beta 分支的接口差异改用反射兼容层处理（`EventModel.IsShared`、`CharacterModel.ShortTitle`、`CardModel.UpgradeInternal` 的签名差异），不再依赖单一分支。
+- 最低游戏版本调整为 **0.111.1**，最低 BaseLib 调整为 **3.4.7**；beta 玩家继续使用 BaseLib 3.4.8。
+- 创意工坊条目不再限制 beta 分支。
 
 ### v1.2.0（适配游戏 v0.114.0）
 
@@ -319,15 +324,19 @@ Yetannia is a fan work. Character, art and voice assets come from the Chinese mo
    因为 .NET 侧没有 Godot 场景和 C# 源码生成器）。
 2. **Godot 4.5.1** —— 只用来导出美术包（`.tools/export-pck.ps1` 调用
    `.tools/godot/Godot_v4.5.1-stable_win64_console.exe`）。
-3. **游戏本体（beta 分支）** —— 编译要引用游戏自己的程序集。`Yetannia/Sts2PathDiscovery.props`
-   会自动在常见安装位置找 Slay the Spire 2，找不到时显式指定：
+3. **游戏本体（正式版或 beta 分支）** —— 编译要引用游戏自己的程序集；发布用的 DLL 以正式版 v0.111.1 为基准编译。`Yetannia/Sts2PathDiscovery.props`
+   会自动在常见安装位置找 Slay the Spire 2，找不到时显式指定。发布构建必须按分支覆盖引用目录和
+   BaseLib 版本（默认 `BaseLibVersion` 是 3.4.8，发布版用 3.4.7）：
 
-   ```
-   dotnet build -p:Sts2Path="D:\path\to\Slay the Spire 2"
+   ```powershell
+   .tools\dotnet\dotnet.exe build Yetannia\Yetannia.csproj -c Release --no-restore `
+     -p:Sts2DataDir="<正式版>\data_sts2_windows_x86_64" -p:BaseLibVersion=3.4.7
    ```
 
    它会引用 `data_sts2_windows_x86_64` 下的 `sts2.dll` / `GodotSharp.dll` / `0Harmony.dll`。
-4. **BaseLib 3.4.7 的 NuGet 包**（`Alchyr.Sts2.BaseLib`，编译期只用到它的 API 面）。
+   改完后再用 beta 引用目录（`-p:BaseLibVersion=3.4.8`）跑一次编译检查，但**打包用的仍是正式版引用
+   构建出来的 DLL**。完整命令与双分支 QA 见 `docs/RELEASE-WORKFLOW.md` §2、§7.0。
+4. **BaseLib 的 NuGet 包**（`Alchyr.Sts2.BaseLib`；发布版编译用 3.4.7，beta 编译检查用 3.4.8）。
 
 两个脚本：
 

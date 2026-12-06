@@ -16,6 +16,8 @@ using MegaCrit.Sts2.Core.Runs;
 using Yetannia.YetanniaCode.Cards;
 using Yetannia.YetanniaCode.Powers;
 
+using Yetannia.YetanniaCode.Compat;
+
 namespace Yetannia.YetanniaCode.Diagnostics;
 
 /// <summary>
@@ -113,7 +115,7 @@ internal static class PureLoveCheckHarness
 
             // Kept installed across the whole scenario, not just the trigger call: the hook runs as its
             // own GameAction, so the nested scry happens *after* the trigger returns.
-            using (RunManager.Instance.CardSelectorStack.PushSelector(player, new AutoCardSelector()))
+            using (DiagnosticsCompat.PushSelector(player, new AutoCardSelector()))
             {
                 var power = await PowerCmd.Apply<PureLoveFormPower>(
                     new BlockingPlayerChoiceContext(), player.Creature, 1, player.Creature, null);

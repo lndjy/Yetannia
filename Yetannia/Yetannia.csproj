@@ -35,6 +35,10 @@
     <NoWarn>$(NoWarn);MSB3270;CS0436;CS8618;CS0169</NoWarn>
     <!-- Set to true to also copy the built mod into the game's mods folder. -->
     <DeployToGame Condition="'$(DeployToGame)' == ''">false</DeployToGame>
+    <!-- BaseLib API is compile-time only. Keep the version overridable so the same source can be
+         built against both supported branches (public 0.113.1 / BaseLib 3.4.7 and beta 0.114.0 /
+         BaseLib 3.4.8) without editing the project. -->
+    <BaseLibVersion Condition="'$(BaseLibVersion)' == ''">3.4.8</BaseLibVersion>
   </PropertyGroup>
 
   <Target Name="CheckSts2DataDir" BeforeTargets="ResolveReferences">
@@ -59,7 +63,7 @@
 
   <ItemGroup>
     <!-- BaseLib is a separate runtime mod; only its API surface is needed at compile time. -->
-    <PackageReference Include="Alchyr.Sts2.BaseLib" Version="3.4.8" PrivateAssets="all" />
+    <PackageReference Include="Alchyr.Sts2.BaseLib" Version="$(BaseLibVersion)" PrivateAssets="all" />
   </ItemGroup>
 
   <Target Name="DeployModToGame" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true'">
