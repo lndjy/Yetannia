@@ -48,7 +48,7 @@ This mod supports **both** game branches, and every update must keep that true:
 | Branch | Current target | Build role |
 |---|---|---|
 | `public` (正式版) | **v0.111.1** | **reference build** — the shipped DLL is compiled against this branch's assemblies |
-| `public-beta` (测试版) | **v0.114.0** | **forward-compatibility check** — must load/run the same shipped DLL |
+| `public-beta` (测试版) | **v0.115.0** | **forward-compatibility check** — must load/run the same shipped DLL |
 
 Rules:
 
@@ -91,7 +91,7 @@ the installed `data_sts2_windows_x86_64` folders):
 
 ```powershell
 $publicData = "<Steam library>\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64"   # v0.111.1
-$betaData   = "<beta install>\data_sts2_windows_x86_64"                                     # v0.114.0
+$betaData   = "<beta install>\data_sts2_windows_x86_64"                                     # v0.115.0
 ```
 
 Reference build (the DLL that ships):
@@ -296,7 +296,7 @@ The **exact same shipped DLL** must be tested on both branches:
 | Branch | Game version tested | Required runs |
 |---|---|---|
 | `public` (正式版) | **v0.111.1** | 1 × single-player + 1 × multiplayer |
-| `public-beta` (测试版) | **v0.114.0** | 1 × single-player + 1 × multiplayer |
+| `public-beta` (测试版) | **v0.115.0** | 1 × single-player + 1 × multiplayer |
 
 For each branch: switch Steam to that branch, let Steam finish, then verify the game binary before
 running anything:
@@ -344,7 +344,7 @@ The protocol below covers what one pass of each mode must exercise.
 > what the first already covered and leaves the multiplayer-only paths (map drawing and pings, the
 > rock-paper-scissors relic minigame, remote targeting lines, the multiplayer-only cards, and netcode
 > timing) completely untested. The protocol is now **1 × single-player + 1 × multiplayer per branch**,
-> and the branch pair is mandatory: public v0.111.1 and beta v0.114.0.
+> and the branch pair is mandatory: public v0.111.1 and beta v0.115.0.
 
 Single-player run:
 
@@ -549,7 +549,7 @@ Before §9.1/§9.2, all of the following must be true:
 * every item that was listed as "not verified" is either closed with evidence, or explicitly accepted by
   the author (a limitation is not a pass, and must not be reported as one);
 * the independent QA in §7 has PASSed the affected scenarios on that same build (byte hash compared)
-  **on both the public branch (v0.111.1) and the beta branch (v0.114.0)**;
+  **on both the public branch (v0.111.1) and the beta branch (v0.115.0)**;
 * §8 privacy/security gate has PASSed on that same zip.
 
 A hotfix follows the same gate as a normal release: fix -> re-run the affected QA on the frozen build ->
@@ -571,7 +571,7 @@ Prerequisites, all mandatory:
    the author is mid-run is disruptive.
 
 The Workshop item must have **no branch restriction** so it serves both the public branch (v0.111.1)
-and the beta branch (v0.114.0). `.tools/make-workshop.py` deliberately does not send
+and the beta branch (v0.115.0). `.tools/make-workshop.py` deliberately does not send
 `minBranch`/`maxBranch` (sending them has failed at the commit step), so after every upload verify the
 freshly stored item has no beta-only restriction. If an old restriction remains, clear it on the
 Workshop web page and re-check; the item is not done while beta-only. The intent and the current support
@@ -715,7 +715,7 @@ Suggested announcement template:
 改动：
 - <改动 1>
 - <改动 2>
-支持：正式版 v0.111.1 / beta v0.114.0（BaseLib ≥ 3.4.7）
+支持：正式版 v0.111.1 / beta v0.115.0（BaseLib ≥ 3.4.7）
 创意工坊：https://steamcommunity.com/sharedfiles/filedetails/?id=3819506337
 更新视频：<B站链接 / BV>
 ```

@@ -51,7 +51,7 @@ cfg = {
     # Public: the user asked for the workshop item to be published openly. (The earlier "don't make
     # it public" referred to the *voice assets* on GitHub, not to this item's visibility.)
     "visibility": "public",
-    "changeNote": "v1.2.1：同时支持《杀戮尖塔 2》正式版 v0.113.1 与 beta 分支 v0.114.0，同一个构建 / 创意工坊条目；不再限制 beta 分支。\n",
+    "changeNote": "v1.2.2：适配《杀戮尖塔 2》beta v0.115.0，保持正式版 v0.111.1 / beta 双分支兼容。\n",
     "tags": [],
     # 3737335127 is BaseLib's Workshop item id -- not a guess: the uploader itself resolves the mod's
     # declared BaseLib dependency to exactly this id and prints "Removed dependency on 3737335127" when

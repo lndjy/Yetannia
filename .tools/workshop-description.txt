@@ -1,6 +1,7 @@
-[b]【正式版 v0.111.1 + beta 分支 v0.114.0 · PUBLIC & BETA】[/b]
+[b]【正式版 v0.111.1 + beta 分支 v0.115.0 · PUBLIC & BETA】[/b]
 
 [h2]更新记录[/h2]
+[b]v1.2.2[/b]：适配《杀戮尖塔 2》beta v0.115.0；保持正式版 v0.111.1 / beta 双分支兼容；公共构建通过 beta 编译检查与游戏内自检。
 [b]v1.2.1[/b]：同时支持正式版 v0.111.1 与 beta 分支 v0.114.0；接口差异通过反射兼容层处理；最低 BaseLib 3.4.7；创意工坊条目不再限制 beta。
 [b]v1.2.0[/b]：适配 v0.114.0；修复恐惧模式选人界面角色名显示原始 key；修复「先知的手链」在多人投票事件中的不同步。
 [b]v1.1.1[/b]：修复临时力量 / 临时敏捷名称显示为原始 key；日志误报收尾。
@@ -40,7 +41,7 @@
 [h2]版本与依赖[/h2]
 
 [list]
-[*]同时支持《杀戮尖塔 2》[b]正式版 v0.111.1[/b] 与 [b]beta 分支 v0.114.0[/b]。
+[*]同时支持《杀戮尖塔 2》[b]正式版 v0.111.1[/b] 与 [b]beta 分支 v0.115.0[/b]。
 [*]同一个构建、同一个创意工坊条目；切换分支后重启游戏即可。
 [*]需要 [b]BaseLib 3.4.7+[/b]。
 [/list]
@@ -61,9 +62,10 @@
 
 [h1]English[/h1]
 
-[b]Public branch v0.111.1 + beta branch v0.114.0 · one build, one Workshop item[/b]
+[b]Public branch v0.111.1 + beta branch v0.115.0 · one build, one Workshop item[/b]
 
 [h2]Changelog[/h2]
+[b]v1.2.2[/b]: adapted to the Slay the Spire 2 beta v0.115.0; keeps the public v0.111.1 / beta dual-branch build; the public-built DLL passed the beta compile check and in-game self-check.
 [b]v1.2.1[/b]: supports both the public branch v0.111.1 and the beta branch v0.114.0 with one build; interface differences are handled by reflection compatibility shims; minimum BaseLib 3.4.7; the Workshop item is no longer beta-only.
 [b]v1.2.0[/b]: adapted to v0.114.0; fixed the raw-key character name in Dread mode; fixed Prophet's Bracelet desync in the multiplayer voting event.
 [b]v1.1.1[/b]: fixed raw-key names on temporary Strength / Dexterity; reduced false-positive log reports.
@@ -74,7 +76,7 @@ Yetannia is a character mod for [b]Slay the Spire 2[/b] designed to play close t
 [b]Key points[/b]
 
 [list]
-[*]Supports both the public branch (v0.111.1) and the beta branch (v0.114.0) with one build and one Workshop item; BaseLib 3.4.7+ required.
+[*]Supports both the public branch (v0.111.1) and the beta branch (v0.115.0) with one build and one Workshop item; BaseLib 3.4.7+ required.
 [*]82 cards / 11 relics / Chinese & Japanese voice lines / Chinese & English card text.
 [*]Multiplayer-tested by the author and friends; no sync or load issues observed, and it fits alongside vanilla characters.
 [*]Includes the author's “Tony Test” number set for 13 cards, aimed at reducing obvious power creep while preserving synergy with vanilla characters.

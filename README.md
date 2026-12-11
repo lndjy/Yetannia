@@ -7,11 +7,11 @@
 - 源码仓库：<https://github.com/lndjy/Yetannia>
 - 开发文档 / 项目历史：[`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)
 - 发布流程（含发布前的安全与隐私检查）：[`docs/RELEASE-WORKFLOW.md`](docs/RELEASE-WORKFLOW.md)
-- 当前版本：**v1.2.1**（以 `Yetannia/Yetannia.json` 为准；同时支持正式版 v0.111.1 与 beta 分支 v0.114.0）
+- 当前版本：**v1.2.2**（以 `Yetannia/Yetannia.json` 为准；同时支持正式版 v0.111.1 与 beta 分支 v0.115.0）
 
 > ### ✅ 正式版与 beta 双分支 · PUBLIC & BETA
 >
-> 本 Mod 同时支持《杀戮尖塔 2》**正式版 v0.111.1** 与 **beta 分支 v0.114.0**。
+> 本 Mod 同时支持《杀戮尖塔 2》**正式版 v0.111.1** 与 **beta 分支 v0.115.0**。
 > 创意工坊条目不再锁定 beta；正式版和 beta 都可以直接订阅使用。
 > 切换游戏分支后请重启游戏，并确认 BaseLib 与 Yetannia 都已启用。
 
@@ -19,7 +19,7 @@
 
 *The detailed documentation below is in Chinese. This section covers everything an English-speaking player needs.*
 
-**Yetannia** is a fan-made character mod for *Slay the Spire 2* — it supports **both the public branch (v0.111.1) and the beta branch (v0.114.0)**.
+**Yetannia** is a fan-made character mod for *Slay the Spire 2* — it supports **both the public branch (v0.111.1) and the beta branch (v0.115.0)**.
 
 - Steam Workshop (subscribe and play): <https://steamcommunity.com/sharedfiles/filedetails/?id=3819506337>
 - Source code: <https://github.com/lndjy/Yetannia>
@@ -88,7 +88,7 @@ Yetannia is a fan work. Character, art and voice assets come from the Chinese mo
 
 | | 要求 | 为什么 |
 |---|---|---|
-| 游戏 | 《杀戮尖塔 2》**≥ 0.111.1**，正式版和 beta 分支都支持 | Mod 清单里 `min_game_version` 是 `0.111.1`；同一个构建同时兼容 v0.111.1 与 v0.114.0 |
+| 游戏 | 《杀戮尖塔 2》**≥ 0.111.1**，正式版和 beta 分支都支持 | Mod 清单里 `min_game_version` 是 `0.111.1`；同一个构建同时兼容 v0.111.1 与 v0.115.0 |
 | 前置 Mod | **BaseLib ≥ 3.4.7**（创意工坊订阅） | 没有它本 Mod 不会加载，日志里也不会有任何 `[Yetannia]` 字样 |
 | 启动方式 | **必须从 Steam 启动游戏** | 直接双击 exe 启动会 Steam 初始化失败 |
 | 安装之后 | 在游戏内 Mod 列表里**手动启用一次** | 游戏会把新装的 Mod 默认设成禁用，不启用永远不会加载 |
@@ -202,6 +202,11 @@ Yetannia is a fan work. Character, art and voice assets come from the Chinese mo
 3. 「关闭」只影响耶坦尼娅的台词，**不影响原版音效**；随时可以再打开。
 
 ## 更新记录
+
+### v1.2.2（适配 beta v0.115.0）
+- **适配《杀戮尖塔 2》beta 分支 v0.115.0**，仍保持正式版 v0.111.1 的双分支兼容。
+- beta v0.115.0 主要调整原版卡；Mod 代码与卡池无需改数值，公共构建通过 beta 编译检查与 v0.115 游戏内自检。
+- 最低游戏版本仍为 **0.111.1**，最低 BaseLib 仍为 **3.4.7**。
 
 ### v1.2.1（正式版 / beta 双分支兼容）
 - **同时支持《杀戮尖塔 2》正式版 v0.111.1 与 beta 分支 v0.114.0**，同一个创意工坊构建、同一个 zip。
