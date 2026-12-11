@@ -1,142 +1,86 @@
-[b]【支持正式版 + beta 分支 · PUBLIC & BETA】[/b]
-
-本 Mod 同时支持《杀戮尖塔 2》[b]正式版 v0.111.1[/b] 与 [b]beta 分支 v0.114.0[/b]（需要 [b]BaseLib 3.4.7+[/b]）。
-同一个创意工坊条目、同一个构建，正式版和 beta 都能直接订阅使用；切换分支后重启游戏即可。
-
-[hr][/hr]
+[b]【正式版 v0.111.1 + beta 分支 v0.114.0 · PUBLIC & BETA】[/b]
 
 [h2]更新记录[/h2]
-
-[b]v1.2.1 · 正式版 / beta 双分支兼容[/b]
-[list]
-[*]同时支持《杀戮尖塔 2》[b]正式版 v0.111.1[/b] 与 [b]beta 分支 v0.114.0[/b]；同一个构建、同一个创意工坊条目。
-[*]公开分支与 beta 分支的接口差异用反射兼容层处理，最低游戏版本调整为 0.111.1，最低 BaseLib 调整为 3.4.7。
-[*]创意工坊条目不再限制 beta 分支。
-[/list]
-
-[b]v1.2.0 · 适配 v0.114.0[/b]
-[list]
-[*]适配《杀戮尖塔 2》[b]v0.114.0[/b] 本体更新。
-[*]修复「恐惧模式」选人界面角色名显示成原始 key 的问题。
-[*]「先知的手链」在多人合作投票事件中不生效，避免不同玩家选项 / 数据不同步。
-[/list]
-
-[b]v1.1.1 热修复[/b]
-[list]
-[*]修复「临时力量」「临时敏捷」名称显示为原始 key 的问题；预见监控日志误报收尾。
-[/list]
-
-[b]v1.1.0[/b]
-[list]
-[*]新增两个事件：[b]记忆先知[/b]（献上记忆→事件遗物「先知的手链」；祈祷→50 金币）与[b]调和仪式[/b]（第三层限定、需全队都有非永恒诅咒：秩序→移除随机诅咒并失去 10% 当前生命；混乱→每张诅咒牌加入两张随机升级卡）。
-[*]新增普通遗物[b]希楠之约[/b]：消耗状态牌时获得 2 点格挡；[b]先知的手链[/b]改为事件遗物，不再普通掉落。
-[*][b]全力进攻[/b]升级效果调整：不再降到 0 费（仍 1 费），改为获得「保留」。
-[*]新事件立绘与新遗物图标目前为程序生成的占位图，后续替换正式美术。
-[/list]
-
-[b]v1.0.9[/b]
-[list]
-[*][b]适配《杀戮尖塔 2》v0.113.0 本体更新[/b]（接口变更，旧版会加载失败）；依赖升级到 BaseLib 3.4.8。
-[/list]
-
-
-
+[b]v1.2.1[/b]：同时支持正式版 v0.111.1 与 beta 分支 v0.114.0；接口差异通过反射兼容层处理；最低 BaseLib 3.4.7；创意工坊条目不再限制 beta。
+[b]v1.2.0[/b]：适配 v0.114.0；修复恐惧模式选人界面角色名显示原始 key；修复「先知的手链」在多人投票事件中的不同步。
+[b]v1.1.1[/b]：修复临时力量 / 临时敏捷名称显示为原始 key；日志误报收尾。
+[b]v1.1.0[/b]：新增「记忆先知」「调和仪式」事件与遗物「希楠之约」；全力进攻升级改为保留。
 
 [hr][/hr]
 
-[h2]这个 Mod 加了什么[/h2]
+[h2]设计定位[/h2]
 
-[b]新角色：耶坦尼娅 Yetannia[/b]
-
-[list]
-[*][b]82 张卡牌[/b]，全部围绕「预见」设计，强度参考《杀戮尖塔 1》的角色、高于《杀戮尖塔 2》的角色；补全了《杀戮尖塔 1》观者那套尚未完成的预见体系，全部由作者手工设计
-[*][b]关键词「先知」[/b]：当此牌从抽牌堆进入弃牌堆时，触发它的先知效果
-[*][b]中英双语文案[/b]：卡牌、能力、遗物与关键词文本随游戏语言在中文 / 英文之间切换（其他语言回退中文）
-[*][b]初始遗物「先知发饰」[/b]；在欧洛巴斯处替换初始遗物时，会升级为「先知头冠」
-[*][b]11 处语音[/b]：攻击、技能、受到致命伤、选人、开局、战斗开始、卡牌奖励、营火、商店、事件、遗物
-[*][b]九位先古之民的专属对话[/b]（涅奥 / 欧洛巴斯 / 佩尔 / 瓦库 / 坦克斯 / 特兹卡塔拉 / 诺奴佩普 / 达弗 / 建筑师）
-[*]战斗、营火、商人三处都用[b]会动的角色[/b]，不是静态立绘
-[*]选人界面、能量球、地图标记、卡牌与遗物图标均为独立美术
-[/list]
-
-[h2]事件（v1.1.0 新增）[/h2]
+耶坦尼娅（Yetannia）是一个接近原版强度的《杀戮尖塔 2》角色 MOD。设计目标是简洁文本、克制数值、保留原版节奏，同时通过「预见 / 先知 / 状态消耗」提供长期研究空间。
 
 [list]
-[*][b]记忆先知[/b]（共享事件）：献上自己的记忆，获得事件遗物[b]先知的手链[/b]；在先知周围祈祷，获得[b]50 金币[/b]。
-[*][b]调和仪式[/b]（[b]第三层限定[/b]，需要[b]所有玩家[/b]都带着非永恒诅咒牌）：左侧[b]秩序[/b]能量移除随机一张非永恒诅咒牌并失去 10% 当前生命；右侧[b]混乱[/b]能量按你当前的诅咒牌数，每张诅咒牌向卡组加入[b]两张随机升级过的卡牌[/b]。
-[*]新普通遗物[b]希楠之约[/b]：每当你消耗一张状态牌，获得 2 点格挡。
-[*][b]先知的手链[/b]改为事件遗物，不再从普通遗物掉落中出现。
+[*][b]接近原版[/b]：卡牌文本简洁，数值克制，每张牌都有取舍；不依赖 0 费无限或夸张倍率。
+[*][b]简洁但有深度[/b]：82 张卡牌围绕「预见」体系设计，单卡容易理解，组合和节奏需要研究。
+[*][b]联机适配[/b]：作者与朋友进行过多次多人联机测试，没有出现同步或加载问题；与正式版角色组队时兼容良好。
+[*][b]长期游玩[/b]：适合高难和重复游玩；附「东尼测试版」数值档，对 13 张卡采用更克制的调整，目标是避免明显超模，并保留与正式版角色的配合空间。
 [/list]
 
-[h2]语音语言[/h2]
+[h2]内容[/h2]
 
-游戏设置里会多出一项 [b]语音语言[/b]，可选 [b]中文 / 日语 / 关闭[/b]。
+[list]
+[*][b]82 张卡牌[/b]，围绕「预见」体系手工设计；补全《杀戮尖塔 1》观者尚未完成的预见方向。
+[*][b]关键词「先知」[/b]：当此牌从抽牌堆进入弃牌堆时，触发它的先知效果。
+[*][b]中英双语文案[/b]：卡牌、能力、遗物、关键词随游戏语言切换（其他语言回退中文）。
+[*][b]11 处语音[/b]：攻击、技能、受到致命伤、选人、开局、战斗开始、卡牌奖励、营火、商店、事件、遗物。
+[*][b]初始遗物「先知发饰」[/b]，在欧洛巴斯处替换初始遗物时升级为「先知头冠」。
+[*][b]九位先古之民的专属对话[/b]；战斗、营火、商人三处使用动态角色。
+[*]选人界面、能量球、地图标记、卡牌与遗物图标均为独立美术。
+[/list]
 
-「关闭」只关掉她的语音，[b]不会影响游戏原版音效[/b]。
+[h2]原版 / 东尼测试版[/h2]
 
-[h2]卡牌数值（原版 / 东尼测试版）[/h2]
+设置中可选择 [b]原版[/b] 或 [b]东尼测试版[/b] 卡牌数值。东尼测试版对 13 张卡（试探、合击、修顿、有条不紊、制敌机先、积厚成势、请君入瓮、背水一战、交叉防御、临危不乱、夹击之势、冰刃轮舞、挺身而出）采用另一套更克制的数值草案，其余卡牌两档一致。目标是降低明显超模的空间，同时保留与正式版角色联机时的配合。切换后需要重启游戏生效。
 
-设置里还会多一项 [b]卡牌数值[/b]，可选 [b]原版 / 东尼测试版[/b]。[b]原版[/b]是正式发布的数值；[b]东尼测试版[/b]对 13 张卡（试探、合击、修顿、有条不紊、制敌机先、积厚成势、请君入瓮、背水一战、交叉防御、临危不乱、夹击之势、冰刃轮舞、挺身而出）采用另一套数值草案，[b]其余卡牌两档完全一致[/b]。
+[b]作者背景[/b]：Steam 游戏时长 1,460.8 小时，多人模式最佳连胜 77；东尼测试版的数值调整基于这套高难与联机经验。
 
-卡牌数值和卡面文字都是游戏加载时生成的，所以[b]切换后需要重启游戏才会生效[/b]。
+[h2]版本与依赖[/h2]
+
+[list]
+[*]同时支持《杀戮尖塔 2》[b]正式版 v0.111.1[/b] 与 [b]beta 分支 v0.114.0[/b]。
+[*]同一个构建、同一个创意工坊条目；切换分支后重启游戏即可。
+[*]需要 [b]BaseLib 3.4.7+[/b]。
+[/list]
 
 [h2]安装[/h2]
 
-1. 先订阅 [b]BaseLib[/b]（版本 ≥ 3.4.7）。没有它本 Mod 不会加载，日志里也不会有任何 [code][Yetannia][/code] 字样。
-2. 从 Steam 启动游戏；[b]正式版和 beta 分支都支持[/b]，切换分支后重启一次即可。
-3. 在游戏主菜单打开 [b]Mod 列表[/b]，确认 BaseLib 和 Yetannia 都已[b]启用[/b]，然后重启游戏。
-4. 选人界面应能看到耶坦尼娅（角色不需要解锁）。
+1. 订阅 [b]BaseLib[/b]（≥ 3.4.7）。
+2. 订阅本 Mod。
+3. 从 Steam 启动游戏；正式版和 beta 都支持，切换分支后重启一次。
+4. 主菜单打开 [b]Mod 列表[/b]，确认 BaseLib 与 Yetannia 已启用，再重启游戏。
+5. 选人界面即可选择耶坦尼娅（无需解锁）。
 
 [h2]说明[/h2]
 
-[list]
-[*]内容基于《千年之旅》的角色耶坦尼娅创作，属同人作品。
-[*]语音与立绘素材来源于原游戏；如有异议请联系我下架。
-[*]英文版里，卡牌 / 能力 / 遗物 / 关键词 / 设置界面[b]以及九位先古的专属对话（共 246 行）都已英文化[/b]；语音仍只有中文 / 日语。
-[*]遇到问题欢迎在创意工坊留言，附上日志（[code]%APPDATA%\SlayTheSpire2\logs\godot.log[/code]）会快很多。
-[/list]
+内容基于《千年之旅》角色耶坦尼娅创作，属同人作品。语音与立绘素材来源于原游戏；如有异议请联系作者下架。英文版中卡牌、能力、遗物、关键词、设置界面及九位先古的专属对话均已英文化，语音仍为中文 / 日语。遇到问题请在创意工坊留言，并附上 [code]%APPDATA%\SlayTheSpire2\logs\godot.log[/code]。
 
 [hr][/hr]
 
 [h1]English[/h1]
 
-[b]PUBLIC & BETA[/b] — this mod supports both the [b]public branch (v0.111.1)[/b] and the [b]beta branch (v0.114.0)[/b]. The same Workshop item and build work on both; restart the game after switching branches. Requires [b]BaseLib 3.4.7+[/b].
-
-[hr][/hr]
+[b]Public branch v0.111.1 + beta branch v0.114.0 · one build, one Workshop item[/b]
 
 [h2]Changelog[/h2]
+[b]v1.2.1[/b]: supports both the public branch v0.111.1 and the beta branch v0.114.0 with one build; interface differences are handled by reflection compatibility shims; minimum BaseLib 3.4.7; the Workshop item is no longer beta-only.
+[b]v1.2.0[/b]: adapted to v0.114.0; fixed the raw-key character name in Dread mode; fixed Prophet's Bracelet desync in the multiplayer voting event.
+[b]v1.1.1[/b]: fixed raw-key names on temporary Strength / Dexterity; reduced false-positive log reports.
+[b]v1.1.0[/b]: added Memory Prophet and Ritual of Harmony events, the Covenant of Xinan relic, and made All-Out Attack retain on upgrade.
 
-[b]v1.2.1 — public / beta dual-branch compatibility[/b]
+Yetannia is a character mod for [b]Slay the Spire 2[/b] designed to play close to vanilla: concise card text, restrained numbers and meaningful trade-offs, without 0-cost infinite loops or exaggerated multipliers. Its 82 cards are built around the Foresee / Prophet / Status-exhaust space, with enough depth for long-term high-difficulty and multiplayer play.
+
+[b]Key points[/b]
+
 [list]
-[*]Supports both the [b]public branch (v0.111.1)[/b] and the [b]beta branch (v0.114.0)[/b] with one build and one Workshop item.
-[*]Branch-specific API differences are handled through a reflection compatibility layer; minimum game version is now 0.111.1 and minimum BaseLib is 3.4.7.
-[*]The Workshop item is no longer restricted to the beta branch.
+[*]Supports both the public branch (v0.111.1) and the beta branch (v0.114.0) with one build and one Workshop item; BaseLib 3.4.7+ required.
+[*]82 cards / 11 relics / Chinese & Japanese voice lines / Chinese & English card text.
+[*]Multiplayer-tested by the author and friends; no sync or load issues observed, and it fits alongside vanilla characters.
+[*]Includes the author's “Tony Test” number set for 13 cards, aimed at reducing obvious power creep while preserving synergy with vanilla characters.
+[*]Author background: 1,460.8 hours on Steam, best multiplayer win streak 77.
 [/list]
 
-[b]v1.2.0 — v0.114.0 compatibility[/b]
-[list]
-[*]Adapted to Slay the Spire 2 [b]v0.114.0[/b].
-[*]Fixed the Dread-mode character select showing the raw loc key instead of the character name.
-[*]Prophet's Bracelet is now inert in multiplayer co-op voting events, so option lists and vote indexes stay identical across peers.
-[/list]
+Subscribe to BaseLib and this mod, restart after switching branches, enable both in the Mod List, and Yetannia will appear on the character-select screen.
 
-[b]v1.1.1 hotfix[/b]
-[list]
-[*]Fixed the Temporary Strength / Temporary Dexterity names rendering as raw keys, and cleaned up the scry watchdog's false log lines at combat end.
-[/list]
-
-[b]v1.1.0[/b]
-[list]
-[*]Two new events: [b]Memory Prophet[/b] (offer your memories -> the event relic Prophet's Bracelet; pray -> 50 gold) and [b]Ritual of Harmony[/b] (Act 3 only, requires every player to carry a non-Eternal curse: order -> remove a random curse and lose 10% current HP; chaos -> for each curse, add two random upgraded cards).
-[*]New common relic [b]Xinan's Pact[/b]: gain 2 Block whenever you Exhaust a Status card. [b]Prophet's Bracelet[/b] is now an event relic.
-[*][b]All-Out Attack[/b] upgrade changed: it no longer costs 0; it stays at 1 cost and gains Retain instead.
-[*]The new event portraits and relic icon are generated placeholders for now.
-[/list]
-
-[b]v1.0.9[/b]
-[list]
-[*][b]Compatibility with Slay the Spire 2 v0.113.0[/b] (API changes; the previous build fails to load); now builds against BaseLib 3.4.8.
-[/list]
-
-
-
+Content is a fan work based on Yetannia from the Chinese game Millennium Tour. Voice and art assets come from the original game; contact the author for takedown requests. Card, power, relic, keyword, settings UI and the nine Ancient dialogue lines are available in English; voice lines remain Chinese / Japanese.
