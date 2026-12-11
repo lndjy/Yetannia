@@ -37,9 +37,17 @@ _problems = _wsdesc.check(description, "workshop-description.txt")
 if _problems:
     raise SystemExit("*** workshop description check failed ***\n  " + "\n  ".join(_problems))
 
+# Steam Workshop descriptions are localized fields, not one bilingual blob.
+# ModUploader only writes the default field (English / language 0), so give it
+# English-only text; .tools/update-workshop-localized.ps1 then writes
+# English-only to language 0 and Chinese-only to language 6 through Steamworks.
+if "[h1]English[/h1]" not in description:
+    raise SystemExit("*** [h1]English[/h1] not found for localized upload ***")
+upload_description = description.split("[h1]English[/h1]", 1)[1].strip()
+
 cfg = {
     "title": "耶坦尼娅 Yetannia",
-    "description": description,
+    "description": upload_description,
     # Public: the user asked for the workshop item to be published openly. (The earlier "don't make
     # it public" referred to the *voice assets* on GitHub, not to this item's visibility.)
     "visibility": "public",

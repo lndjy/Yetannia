@@ -589,6 +589,19 @@ python .tools/verify-workshop-desc.py           # local file
 python .tools/verify-workshop-desc.py --live    # also what Steam actually stored, after §9.1
 ```
 
+**Localized descriptions (language 0 / 6).** Steam stores Workshop descriptions per language, and the
+default field is **language 0 = English**. `ModUploader` only writes that default field. After the normal
+`ModUploader` upload, run:
+
+```powershell
+powershell -NoProfile -File .tools/update-workshop-localized.ps1
+```
+
+This reads `.tools/workshop-description.txt`, splits on `[h1]English[/h1]`, and writes **English-only**
+text to language 0 and **Chinese-only** text to language 6 through Steamworks UGC. The English half must
+not contain Chinese body text, and the Chinese half must not contain the English body. The item's default
+fallback keeps working for other languages because language 0 is English.
+
 Why it is a hard gate and not a style preference: in v1.0.6 the Chinese 更新记录 was placed at the *end*
 of the Chinese section (below the installation and notes blocks). Readers opening the item page in Chinese
 never saw it and reported that "the Chinese description has no update notes, only the English one does",
