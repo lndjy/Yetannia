@@ -26,12 +26,23 @@ MAX_LEAD = 600          # the changelog must start within this many chars of its
 ITEM_ID = "3819506337"
 
 
-def check(text: str, label: str) -> list:
+def check(text: str, label: str, combined: bool = True) -> list:
     problems = []
     data = text.encode("utf-8")
     if len(data) > MAX_BYTES:
         problems.append("%s: %d bytes > %d (Steam rejects it)" % (label, len(data), MAX_BYTES))
     if EN_HEAD not in text:
+        if not combined:
+            # Live default field: ModUploader writes English-only, and
+            # update-workshop-localized.ps1 keeps language 6 Chinese-only.
+            if EN_MARK not in text:
+                problems.append("%s: English-only field has no %s" % (label, EN_MARK))
+            else:
+                pos = text.index(EN_MARK)
+                if pos > MAX_LEAD:
+                    problems.append("%s: English changelog starts at char %d (must be < %d)"
+                                    % (label, pos, MAX_LEAD))
+            return problems
         problems.append("%s: missing %s" % (label, EN_HEAD))
         return problems
     zh, en = text.split(EN_HEAD, 1)
@@ -84,10 +95,12 @@ def main() -> int:
             problems.append("live: could not read the uploaded description (%s)" % e)
             live = None
         if live is not None:
-            problems += check(live, "live")
+            problems += check(live, "live", combined=False)
             print("live description : %d chars / %d bytes" % (len(live), len(live.encode("utf-8"))))
             print("  zh changelog at char %d | en changelog at char %d"
                   % (live.find(ZH_MARK), live.find(EN_MARK)))
+            if EN_HEAD not in live:
+                print("  note: live default field is English-only; Chinese is in language 6")
 
     if problems:
         print("\nFAIL:")
